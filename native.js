@@ -1,12 +1,84 @@
 let nativePlayer, nativeAPI, nativeReady = false, nativeActive = !document.hidden;
 const nativeStatus = document.getElementById('status');
+const nativePause = document.getElementById('pause');
+const nativeSound = document.getElementById('sound');
+const nativeHelp = document.getElementById('help-dialog');
+const nativeRestart = document.getElementById('restart-dialog');
+const nativeButtons = ['pause','sound','help','restart'].map(id => document.getElementById(id));
+let nativePaused = false, nativeMuted = false, twoFingerUsed = false;
+try { nativeMuted = localStorage.getItem('stvg-muted') === 'true'; } catch {}
+
+function canPlayNative() {
+  return nativeReady && nativeActive && !document.hidden && !nativePaused && !nativeHelp.open && !nativeRestart.open;
+}
 
 function setNativeActive(active) {
   nativeActive = Boolean(active);
   if (!nativeReady) return;
-  if (nativeActive) nativeAPI.resume();
+  if (canPlayNative()) nativeAPI.resume();
   else nativeAPI.suspend();
 }
+function nativeSoundLabel() {
+  const label = nativeMuted ? 'Bật âm thanh' : 'Tắt âm thanh';
+  nativeSound.setAttribute('aria-label', label);
+  nativeSound.setAttribute('aria-pressed', String(nativeMuted));
+  nativeSound.title = label;
+  if (nativeReady) nativeAPI.volume = nativeMuted ? 0 : 1;
+}
+nativePause.addEventListener('click', () => {
+  nativePaused = !nativePaused;
+  const label = nativePaused ? 'Chơi tiếp' : 'Tạm dừng';
+  nativePause.setAttribute('aria-label', label);
+  nativePause.setAttribute('aria-pressed', String(nativePaused));
+  nativePause.title = label;
+  setNativeActive(nativeActive);
+});
+nativeSound.addEventListener('click', () => {
+  nativeMuted = !nativeMuted;
+  try { localStorage.setItem('stvg-muted', String(nativeMuted)); } catch {}
+  nativeSoundLabel();
+});
+for (const [id, dialog] of [['help',nativeHelp],['restart',nativeRestart]]) {
+  document.getElementById(id).addEventListener('click', () => {
+    dialog.showModal();
+    setNativeActive(nativeActive);
+  });
+  dialog.addEventListener('close', () => setNativeActive(nativeActive));
+}
+document.getElementById('confirm-restart').addEventListener('click', () => location.reload());
+
+function nativeKey(key) {
+  if (!canPlayNative()) return;
+  const canvas = nativePlayer.shadowRoot?.querySelector('canvas');
+  if (!canvas) return;
+  nativePlayer.focus({preventScroll:true});
+  const keyCode = key === 'ArrowUp' ? 38 : 40;
+  const options = {key,code:key,keyCode,which:keyCode,bubbles:true,composed:true,cancelable:true};
+  canvas.dispatchEvent(new KeyboardEvent('keydown', options));
+  canvas.dispatchEvent(new KeyboardEvent('keyup', options));
+}
+const nativeControlTarget = target => target.closest?.('button,dialog,#status,#rotate');
+// ponytail: side taps map to Down once; held-key games would need key state tracking.
+document.addEventListener('pointerdown', event => {
+  if (event.pointerType === 'touch' || event.button !== 0 || nativeControlTarget(event.target) || nativePlayer?.contains(event.target)) return;
+  if (!canPlayNative()) return;
+  event.preventDefault();
+  nativeKey('ArrowDown');
+});
+document.addEventListener('touchstart', event => {
+  if (!canPlayNative() || Array.from(event.touches).some(touch => nativeControlTarget(touch.target))) return;
+  if (event.touches.length === 2 && !twoFingerUsed) {
+    twoFingerUsed = true;
+    event.preventDefault();
+    nativeKey('ArrowUp');
+  } else if (event.touches.length === 1 && !nativePlayer.contains(event.target)) {
+    event.preventDefault();
+    nativeKey('ArrowDown');
+  }
+}, {capture:true,passive:false});
+const resetNativeTouch = event => { if (!event.touches.length) twoFingerUsed = false; };
+document.addEventListener('touchend', resetNativeTouch);
+document.addEventListener('touchcancel', resetNativeTouch);
 window.nativeGame = Object.freeze({setActive:setNativeActive});
 document.addEventListener('visibilitychange', () => setNativeActive(!document.hidden));
 window.addEventListener('pagehide', () => setNativeActive(false));
@@ -26,24 +98,9 @@ async function loadNativeGame() {
       maxExecutionDuration:3, quality:'high', scrollingBehavior:'never'});
     nativeReady = true;
     nativeStatus.hidden = true;
+    for (const button of nativeButtons) button.disabled = false;
+    nativeSoundLabel();
     setNativeActive(nativeActive);
-
-    // ponytail: the original game has one keyboard-only action; two fingers map to Up without extra UI.
-    let twoFingerUsed = false;
-    nativePlayer.addEventListener('touchstart', (event) => {
-      if (event.touches.length !== 2 || twoFingerUsed || !nativeActive) return;
-      twoFingerUsed = true;
-      event.preventDefault();
-      const canvas = nativePlayer.shadowRoot?.querySelector('canvas');
-      if (!canvas) return;
-      nativePlayer.focus({preventScroll:true});
-      const options = {key:'ArrowUp',code:'ArrowUp',keyCode:38,which:38,bubbles:true,composed:true,cancelable:true};
-      canvas.dispatchEvent(new KeyboardEvent('keydown', options));
-      canvas.dispatchEvent(new KeyboardEvent('keyup', options));
-    }, {capture:true,passive:false});
-    const resetTouch = (event) => { if (!event.touches.length) twoFingerUsed = false; };
-    nativePlayer.addEventListener('touchend', resetTouch);
-    nativePlayer.addEventListener('touchcancel', resetTouch);
   } catch (error) {
     console.error('Game load failed:', error);
     nativeStatus.hidden = false;
