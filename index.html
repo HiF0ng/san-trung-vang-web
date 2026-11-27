@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#15241e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Săn trứng vàng">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Săn trứng vàng — Chơi ngay</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/package/ruffle.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><img src="icon.svg" alt="" width="42" height="42"><div><h1>Săn trứng vàng</h1><span>Một vé về tuổi thơ</span></div></div>
+      <nav class="controls" aria-label="Điều khiển game">
+        <button id="pause" disabled aria-label="Tạm dừng" title="Tạm dừng (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Tạm dừng</span></button>
+        <button id="sound" disabled aria-label="Tắt âm thanh" aria-pressed="false" title="Bật / tắt âm thanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5ZM15 8q4 4 0 8M18 5q7 7 0 14"/></svg><span>Âm thanh</span></button>
+        <button id="fullscreen" aria-label="Toàn màn hình" title="Toàn màn hình"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H3v6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg><span>Mở rộng</span></button>
+        <button id="help" aria-label="Hướng dẫn chơi" title="Hướng dẫn và cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4M12 17h.01"/></svg><span>Hướng dẫn</span></button>
+        <button id="shoot" class="touch-action primary" disabled title="Hút trứng (↓)">Hút <b aria-hidden="true">↓</b></button>
+        <button id="throw" class="touch-action" disabled title="Ném thuốc nổ (↑)">Ném <b aria-hidden="true">↑</b></button>
+      </nav>
+    </header>
+    <section class="arena" aria-label="Khu vực chơi game">
+      <div class="stage">
+        <div id="player" aria-label="Game Săn trứng vàng" tabindex="0"></div>
+        <div id="cover" class="cover">
+          <img src="icon.svg" alt="" width="72" height="72">
+          <h2 id="cover-title">Săn trứng vàng</h2>
+          <p id="cover-text" role="status">Đang tải game…</p>
+          <button id="enter" class="primary" hidden>Vào game</button>
+        </div>
+      </div>
+    </section>
+    <footer class="footbar"><p>Chuột trái hoặc <kbd>↓</kbd> để hút · <kbd>↑</kbd> ném thuốc nổ · <kbd>P</kbd> tạm dừng</p><span id="offline-status" role="status">Bản web</span></footer>
+    <p class="rotate-tip">Xoay ngang điện thoại để chơi lớn hơn và thấy đầy đủ khung game.</p>
+  </main>
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <form method="dialog"><button class="close" aria-label="Đóng hướng dẫn">Đóng</button></form>
+    <span class="eyebrow">SĂN TRỨNG VÀNG</span>
+    <h2 id="help-title">Canh đúng lúc. Hút thật khéo.</h2>
+    <p>Nhấn <strong>Start</strong> trong game. Canh hướng ống giác rồi hút trứng để làm đầy thước điểm trước khi hết giờ. Trứng cùng màu liên tiếp cho thêm điểm.</p>
+    <div class="instructions"><p><strong>Máy tính</strong><br>Click chuột trái hoặc phím ↓ để hút. Phím ↑ dùng thuốc nổ khi đã mua. P tạm dừng.</p><p><strong>Điện thoại</strong><br>Xoay ngang. Chạm khung game hoặc nút Hút. Nút Ném dùng thuốc nổ. Chạm trực tiếp vật phẩm để mua.</p></div>
+    <p><strong>Chơi như ứng dụng trên iPhone</strong><br>Mở bằng Safari → Chia sẻ → Thêm vào Màn hình chính. Tắt Khóa hướng dọc rồi xoay máy ngang. Khi báo “Sẵn sàng offline”, game đã tải đủ để chơi không cần mạng.</p>
+    <p class="muted">Bản này giữ lối chơi gốc. Điểm của lượt chơi hiện trong game; đóng hoặc tải lại trang sẽ bắt đầu lượt mới. Bảng điểm trên website cũ không còn kết nối.</p>
+    <button id="restart">Về màn đầu…</button>
+  </dialog>
+  <dialog id="restart-dialog" aria-labelledby="restart-title"><h2 id="restart-title">Bắt đầu lại?</h2><p>Lượt chơi hiện tại sẽ kết thúc.</p><div class="dialog-actions"><button id="cancel-restart">Chơi tiếp</button><button id="confirm-restart" class="primary">Bắt đầu lại</button></div></dialog>
+  <noscript>Cần bật JavaScript trong trình duyệt để chơi game.</noscript>
+</body>
+</html>
