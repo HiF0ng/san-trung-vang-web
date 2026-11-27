@@ -1,5 +1,6 @@
-const VERSION = 'san-trung-vang-v8';
-const ASSETS = ['./','index.html','style.css','app.js','game.swf','manifest.webmanifest',
+const VERSION = 'san-trung-vang-v9';
+const ASSETS = ['./','index.html','style.css','app.js','game.swf','scenery.swf',
+  'scenery/menu.svg','scenery/intro.svg','scenery/intermission.svg','scenery/store.svg','scenery/field.svg','manifest.webmanifest',
   'icon.svg','icon-192.png','icon-512.png','native.html','native.css','native.js','iphone.webmanifest','vendor/package/ruffle.js',
   'vendor/package/ruffle_web_bg.QDRSAAAZ.wasm','vendor/package/ruffle_web-wasm_mvp_bg.UMWKJ7EM.wasm'];
 const allowed = new Set(ASSETS.map((path) => new URL(path, self.registration.scope).href));

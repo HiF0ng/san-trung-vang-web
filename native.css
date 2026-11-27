@@ -1,9 +1,14 @@
 :root{color-scheme:dark;background:#000;color:#fff;font:16px system-ui,-apple-system,sans-serif;--panel:#15241e;--ink:#e8f4e2;--line:#6b8270;--accent:#f3c65f}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
-body{height:100dvh;display:grid;grid-template-columns:minmax(56px,1fr) auto minmax(56px,1fr);place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;container-type:size}
-#stage{grid-area:1/2;width:min(calc(100cqw - 112px),137.5cqh);aspect-ratio:11/8;background:#000}
-#toolbar{grid-area:1/1;display:flex;flex-direction:column;gap:8px}
+body{height:100dvh;display:grid;grid-template-columns:minmax(56px,1fr) auto minmax(56px,1fr);place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;container-type:size;--game-height:min(100cqh,calc((100cqw - 112px)/1.375));--scene-image:url('scenery/menu.svg');--scene-top:#5e3678;--scene-bottom:#754396}
+#scenery{position:fixed;inset:0;pointer-events:none;background-image:var(--scene-image),linear-gradient(var(--scene-top) 50%,var(--scene-bottom) 50%);background-repeat:repeat-x,no-repeat;background-size:auto var(--game-height),100% 100%;background-position:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right))/2) calc(50% + (env(safe-area-inset-top) - env(safe-area-inset-bottom))/2),center}
+body[data-scene=intro]{--scene-image:url('scenery/intro.svg');--scene-top:#3b55aa;--scene-bottom:#5b8f3b}
+body[data-scene=intermission]{--scene-image:url('scenery/intermission.svg')}
+body[data-scene=store]{--scene-image:url('scenery/store.svg');--scene-top:#68b3f5;--scene-bottom:#5b8f3b}
+body[data-scene=field]{--scene-image:url('scenery/field.svg');--scene-top:#009ee2;--scene-bottom:#5b8f3b}
+#stage{grid-area:1/2;width:min(calc(100cqw - 112px),137.5cqh);aspect-ratio:11/8;position:relative}
+#toolbar{grid-area:1/1;display:flex;flex-direction:column;gap:8px;position:relative}
 button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;padding:8px 14px;cursor:pointer;touch-action:manipulation}
 button:active{background:#35533f}
 button:disabled{opacity:.4;cursor:default}
@@ -20,7 +25,7 @@ dialog form{margin:0}
 .dialog-actions{display:flex;justify-content:flex-end;gap:12px}
 #confirm-restart{background:var(--accent);color:#15241e}
 ruffle-player{display:block;width:100%;height:100%;touch-action:none;outline:none}
-#status,#rotate{position:fixed;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;background:#000;line-height:1.6}
+#status,#rotate{position:fixed;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;background:#000;line-height:1.6;z-index:1}
 #status[hidden],#rotate{display:none}
 #status[role=button]{cursor:pointer}
 #status:focus-visible{outline:3px solid #f3c65f;outline-offset:-6px}

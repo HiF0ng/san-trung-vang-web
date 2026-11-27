@@ -91,11 +91,15 @@ async function loadNativeGame() {
     nativePlayer.setAttribute('tabindex', '0');
     document.getElementById('stage').append(nativePlayer);
     nativeAPI = nativePlayer.ruffle();
-    await nativeAPI.load({url:'game.swf', autoplay:'on', splashScreen:false,
-      unmuteOverlay:'hidden', letterbox:'on', scale:'showAll', forceScale:true,
+    await nativeAPI.load({url:'scenery.swf', autoplay:'on', splashScreen:false,
+      unmuteOverlay:'hidden', letterbox:'off', scale:'showAll', forceScale:true,
       allowScriptAccess:false, openUrlMode:'deny', allowNetworking:'internal',
       contextMenu:'off', backgroundExecutionMode:'none', logLevel:'error',
       maxExecutionDuration:3, quality:'high', scrollingBehavior:'never'});
+    nativeAPI.traceObserver = message => {
+      const scene = String(message).match(/^STVG_SCENE:(menu|intro|intermission|store|field)$/)?.[1];
+      if (scene && document.body.dataset.scene !== scene) document.body.dataset.scene = scene;
+    };
     nativeReady = true;
     nativeStatus.hidden = true;
     for (const button of nativeButtons) button.disabled = false;

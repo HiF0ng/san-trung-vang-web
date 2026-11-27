@@ -16,7 +16,8 @@
   <script src="vendor/package/ruffle.js" defer></script>
   <script src="native.js" defer></script>
 </head>
-<body>
+<body data-scene="menu">
+  <div id="scenery" aria-hidden="true"></div>
   <nav id="toolbar" aria-label="Điều khiển game">
     <button id="pause" disabled aria-label="Tạm dừng" aria-pressed="false" title="Tạm dừng"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M8 5v14M16 5v14"/><path class="play-icon" d="m8 5 11 7-11 7Z"/></svg></button>
     <button id="sound" disabled aria-label="Tắt âm thanh" aria-pressed="false" title="Tắt âm thanh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5Z"/><path class="sound-icon" d="M15 8q4 4 0 8M18 5q7 7 0 14"/><path class="mute-icon" d="m15 9 6 6m0-6-6 6"/></svg></button>
