@@ -1,4 +1,4 @@
-const VERSION = 'san-trung-vang-v10';
+const VERSION = 'san-trung-vang-v11';
 const ASSETS = ['./','index.html','style.css','app.js','game.swf','scenery.swf',
   'scenery/menu.svg','scenery/intro.svg','scenery/intermission.svg','scenery/store.svg','scenery/field.svg','manifest.webmanifest',
   'icon-192.png','icon-512.png','native.html','native.css','native.js','iphone.webmanifest','vendor/package/ruffle.js',
